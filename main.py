@@ -31,15 +31,35 @@ st.markdown("""
 [data-testid="stTextInput"] input,
 [data-testid="stNumberInput"] input,
 [data-testid="stDataEditor"] input {
-    color: #111827 !important;
-    -webkit-text-fill-color: #111827 !important;
-    background-color: #FFFFFF !important;
+    color: #FFFFFF !important;
+    -webkit-text-fill-color: #FFFFFF !important;
+    background-color: #000000 !important;
 }
+[data-testid="stSelectbox"] [data-baseweb="select"],
 [data-testid="stSelectbox"] [data-baseweb="select"] * {
-    color: #111827 !important;
+    color: #FFFFFF !important;
+    background-color: #000000 !important;
+}
+[data-testid="stWidgetLabel"] {
+    background-color: #000000 !important;
+    color: #FFFFFF !important;
+    padding: 0.1rem 0.3rem !important;
+    border-radius: 0.25rem !important;
+}
+[data-testid="stWidgetLabel"] * {
+    color: #FFFFFF !important;
 }
 </style>
 """, unsafe_allow_html=True)
+
+with st.sidebar.form("graph_label_colors"):
+    st.subheader("Graph label colors")
+    legend_text_color = st.color_picker("Label font", "#FFFFFF", key="legend_text_color_picker")
+    legend_background_color = st.color_picker("Label box", "#000000", key="legend_background_color_picker")
+    apply_legend_colors = st.form_submit_button("Apply graph label colors")
+if apply_legend_colors:
+    st.session_state["legend_text_color"] = legend_text_color
+    st.session_state["legend_background_color"] = legend_background_color
 
 SEGMENTS = ["Pelvis", "Abdomen", "Thorax", "Neck", "Head"]
 IMAGE_DIR = Path(__file__).resolve().parent
@@ -84,6 +104,10 @@ def style_figure(fig):
     fig.update_layout(
         template="plotly_white", paper_bgcolor="#FFFFFF", plot_bgcolor="#FFFFFF",
         font={"color": "#111827"},
+        legend={
+            "bgcolor": st.session_state.get("legend_background_color", "#000000"),
+            "font": {"color": st.session_state.get("legend_text_color", "#FFFFFF")},
+        },
     )
     fig.update_xaxes(color="#111827", gridcolor="#D9E1E8")
     fig.update_yaxes(color="#111827", gridcolor="#D9E1E8")
@@ -389,7 +413,7 @@ def run_2d():
     for i, name in enumerate(labels):
         with st.expander(f"{name} acceleration"):
             st.plotly_chart(time_figure(
-                t, seat_u, [("Seat-back input", back_u, "#7B3F98"),
+                t, seat_u, [("Seat-back input", back_u, "#F472B6"),
                             (f"{name} vertical", vertical[i], GRAPH_COLORS[0]),
                             (f"{name} fore-aft", horiz[i], GRAPH_COLORS[1])],
                 f"{name}: absolute acceleration by axis", "Acceleration (m/s²)"), width='stretch')
