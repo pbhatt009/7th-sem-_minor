@@ -347,10 +347,15 @@ def run_1d():
                                    "Frequency response: acceleration transmissibility",
                                    [GRAPH_COLORS[i % len(GRAPH_COLORS)] for i in range(len(labels))]), width='stretch')
     with col2:
-        st.plotly_chart(psd_figure(
-            t, [u, result["absolute_acceleration"][-1]], ["Seat input", f"{labels[-1]}"],
-            f"Acceleration power spectral density: {labels[-1]}",
-            [INPUT_COLOR, GRAPH_COLORS[(len(labels) - 1) % len(GRAPH_COLORS)]]), width='stretch')
+        selector, chart = st.columns([1, 2.5])
+        selected_part = selector.selectbox(
+            "1D PSD body part", labels, index=len(labels) - 1, key="1d_psd_segment")
+        selected_index = labels.index(selected_part)
+        chart.plotly_chart(psd_figure(
+            t, [u, result["absolute_acceleration"][selected_index]],
+            ["Seat input", selected_part],
+            f"Acceleration power spectral density: {selected_part}",
+            [INPUT_COLOR, GRAPH_COLORS[selected_index % len(GRAPH_COLORS)]]), width='stretch')
     st.caption("Undamped natural-frequency estimates (Hz): " + ", ".join(f"{v:.2f}" for v in modes))
     st.subheader("Segment response metrics")
     metrics_block(result, labels, u)
@@ -457,11 +462,16 @@ def run_2d():
                                     f"Frequency response at {labels[-1]}",
                                     [GRAPH_COLORS[0], GRAPH_COLORS[1]]), width='stretch')
     with c2:
-        st.plotly_chart(psd_figure(
-            t, [seat_u, back_u, vertical[-1], horiz[-1]],
-            ["Seat input", "Backrest input", f"{labels[-1]} vertical", f"{labels[-1]} fore-aft"],
-            f"Acceleration power spectral density: {labels[-1]}",
-            [INPUT_COLOR, "#7B3F98", GRAPH_COLORS[0], GRAPH_COLORS[1]]), width='stretch')
+        selector, chart = st.columns([1, 2.5])
+        selected_part = selector.selectbox(
+            "2D PSD body part", labels, index=n - 1, key="2d_psd_segment")
+        selected_index = labels.index(selected_part)
+        chart.plotly_chart(psd_figure(
+            t, [seat_u, back_u, vertical[selected_index], horiz[selected_index]],
+            ["Seat input", "Backrest input", f"{selected_part} vertical", f"{selected_part} fore-aft"],
+            f"Acceleration power spectral density: {selected_part}",
+            [INPUT_COLOR, "#7B3F98",
+             GRAPH_COLORS[0], GRAPH_COLORS[1]]), width='stretch')
     st.caption("Undamped natural-frequency estimates (Hz): " + ", ".join(f"{v:.2f}" for v in modes))
     st.subheader("Segment response metrics")
     rows = []
